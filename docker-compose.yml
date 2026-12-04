@@ -34,7 +34,7 @@ services:
       - COALESCE_GAP_SECONDS=${COALESCE_GAP_SECONDS:-600}
       - SETTLE_SECONDS=${SETTLE_SECONDS:-600}
       - MIN_SESSION_SECONDS=${MIN_SESSION_SECONDS:-30}
-      - PUBLISH_TO_FEED=${PUBLISH_TO_FEED:-false}
+      - PUBLISH_TO_FEED=${PUBLISH_TO_FEED:-true}
     volumes:
       - ./sessions-sync/sync.mjs:/app/sync.mjs:ro
       - ${SESSIONS_STATE_DIR:-./state}:/state
