@@ -1,6 +1,10 @@
 .DS_Store
 .env
 data/
+state/
+*.db
+*.db-wal
+*.db-shm
 *.tsv
 *.log
 node_modules/

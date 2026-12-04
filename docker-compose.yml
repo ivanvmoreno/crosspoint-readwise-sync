@@ -14,15 +14,33 @@ services:
       - TRUST_PROXY=true
       - REGISTRATION_DISABLED=false
       - READWISE_RATE_COOLDOWN_MS=${READWISE_RATE_COOLDOWN_MS:-10000}
-      - READWISE_MATCH_THRESHOLD=${READWISE_MATCH_THRESHOLD:-0.7}
     volumes:
       - ${APP_DATA_DIR:-./data}:/data
-      # Mount enhanced 2-way sync connectors & KOReader progress sanitizer
-      - ./connectors/readwise-reader.js:/app/dist/connectors/readwise-reader.js:ro
-      - ./connectors/refresh.js:/app/dist/connectors/refresh.js:ro
-      - ./connectors/fanin.js:/app/dist/connectors/fanin.js:ro
-      - ./routes/kosync.js:/app/dist/routes/kosync.js:ro
-      - ./routes/v1/stats.js:/app/dist/routes/v1/stats.js:ro
+    networks:
+      - media-network
+
+  crosspoint-readwise-sync:
+    image: node:24-alpine
+    container_name: crosspoint-readwise-sync
+    restart: unless-stopped
+    command: ["node", "/app/sync.mjs"]
+    environment:
+      - TZ=${TIMEZONE:-Europe/Madrid}
+      - TIMEZONE=${TIMEZONE:-Europe/Madrid}
+      - READWISE_TOKEN=${READWISE_TOKEN}
+      - CROSSPOINT_DB=/crosspoint-data/crosspoint.db
+      - STATE_DB=/state/synced_sessions.db
+      - SYNC_INTERVAL_SEC=${SYNC_INTERVAL_SEC:-300}
+      - COALESCE_GAP_SECONDS=${COALESCE_GAP_SECONDS:-600}
+      - SETTLE_SECONDS=${SETTLE_SECONDS:-600}
+      - MIN_SESSION_SECONDS=${MIN_SESSION_SECONDS:-30}
+      - PUBLISH_TO_FEED=${PUBLISH_TO_FEED:-false}
+    volumes:
+      - ./sessions-sync/sync.mjs:/app/sync.mjs:ro
+      - ${SESSIONS_STATE_DIR:-./state}:/state
+      - ${APP_DATA_DIR:-./data}:/crosspoint-data:ro
+    depends_on:
+      - crosspoint-sync
     networks:
       - media-network
 
